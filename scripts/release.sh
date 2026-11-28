@@ -56,5 +56,15 @@ else
   NOTARIZED=no
 fi
 
-shasum -a 256 "$DMG" | tee "$DMG.sha256"
+(cd "$OUT" && shasum -a 256 "${DMG:t}" | tee "${DMG:t}.sha256")
 echo "✔ $DMG (notarized: $NOTARIZED)"
+
+# Homebrew: point the cask in a local checkout of DustinDoan315/homebrew-tap at this build.
+TAP_DIR="${TAP_DIR:-../homebrew-tap}"
+CASK="$TAP_DIR/Casks/copyshape-community.rb"
+if [[ -f "$CASK" && "$NOTARIZED" == yes ]]; then
+  SHA=$(shasum -a 256 "$DMG" | cut -d' ' -f1)
+  sed -i '' -E "s/^  version \".*\"/  version \"$VERSION\"/; s/^  sha256 \".*\"/  sha256 \"$SHA\"/" "$CASK"
+  echo "▸ Updated $CASK to $VERSION. After you publish the GitHub release, push it:"
+  echo "  git -C $TAP_DIR commit -am \"copyshape-community $VERSION\" && git -C $TAP_DIR push"
+fi

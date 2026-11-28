@@ -34,6 +34,12 @@ Both editions share the same capture, OCR, renderers and clipboard code, so cont
 2. Open it from Applications. It's signed and notarized by Apple, so it opens like any other app.
 3. Turn on **Screen Recording** when the welcome guide asks, then press **⌥⇧C** and drag over any text.
 
+Or install it with [Homebrew](https://brew.sh):
+
+```bash
+brew install --cask dustindoan315/tap/copyshape-community
+```
+
 ## Releasing
 
 Maintainers build the download with `make release`: a universal build signed with a Developer ID, packed in a DMG, then notarized and stapled. One-time setup stores an App Store Connect API key (Users and Access › Integrations › Team Keys, Developer role) in the keychain:
@@ -41,6 +47,12 @@ Maintainers build the download with `make release`: a universal build signed wit
 ```bash
 xcrun notarytool store-credentials copyshape-notary --key AuthKey_<KEYID>.p8 --key-id <KEYID> --issuer <ISSUER-ID>
 ```
+
+For a new version:
+
+1. Bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `project.yml`, and commit.
+2. Run `make release`. With [homebrew-tap](https://github.com/DustinDoan315/homebrew-tap) checked out next to this repo, it also updates the cask's version and checksum.
+3. Publish the DMG and its `.sha256` as a GitHub release tagged `v<version>`, then push the tap.
 
 ## Build from source
 
