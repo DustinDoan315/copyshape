@@ -6,8 +6,8 @@
 #   make release                 # version from project.yml
 #   NOTARY_PROFILE=name make release
 #
-# One-time setup (stores an app-specific password in your keychain; see README › Releasing):
-#   xcrun notarytool store-credentials copyshape-notary --apple-id <you@example.com> --team-id <TEAMID>
+# One-time setup (stores an App Store Connect API key in your keychain; see README › Releasing):
+#   xcrun notarytool store-credentials copyshape-notary --key AuthKey_<KEYID>.p8 --key-id <KEYID> --issuer <ISSUER-ID>
 set -euo pipefail
 cd "${0:A:h}/.."
 

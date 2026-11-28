@@ -31,8 +31,16 @@ Both editions share the same capture, OCR, renderers and clipboard code, so cont
 **[Download Copyshape Community for Mac](https://github.com/DustinDoan315/copyshape/releases/latest)** (free, macOS 14 or later, Apple silicon and Intel).
 
 1. Open the DMG and drag **Copyshape Community** to **Applications**.
-2. Open it. The first time, macOS says it can't verify the app: click **Done**, then go to **System Settings › Privacy & Security** and click **Open Anyway**. You only do this once. The current build is signed but not yet notarized; a notarized build will remove this step.
+2. Open it from Applications. It's signed and notarized by Apple, so it opens like any other app.
 3. Turn on **Screen Recording** when the welcome guide asks, then press **⌥⇧C** and drag over any text.
+
+## Releasing
+
+Maintainers build the download with `make release`: a universal build signed with a Developer ID, packed in a DMG, then notarized and stapled. One-time setup stores an App Store Connect API key (Users and Access › Integrations › Team Keys, Developer role) in the keychain:
+
+```bash
+xcrun notarytool store-credentials copyshape-notary --key AuthKey_<KEYID>.p8 --key-id <KEYID> --issuer <ISSUER-ID>
+```
 
 ## Build from source
 
