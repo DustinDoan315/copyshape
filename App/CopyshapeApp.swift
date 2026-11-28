@@ -42,6 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let controller = CaptureController()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        if InstallLocation.offerMoveIfNeeded() { return }
         controller.warmUp()
 
         let state = AppState.shared

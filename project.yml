@@ -20,8 +20,8 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     # The one place to change the version. Bump CURRENT_PROJECT_VERSION for every release.
-    MARKETING_VERSION: "1.0.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.0.1"
+    CURRENT_PROJECT_VERSION: "2"
 
 targets:
   Copyshape:

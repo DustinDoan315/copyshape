@@ -13,13 +13,13 @@ window.DEMO = {
     "h": 192
   },
   "text": {
-    "ms": 43,
+    "ms": 44,
     "plain": "The best release is the one your users barely notice: a small change, tested on a real device, shipped on a quiet morning while the whole team is around to watch it land.",
     "summary": "1 paragraph",
     "title": "Copied as text"
   },
   "qr": {
-    "ms": 13,
+    "ms": 10,
     "plain": "https://github.com/DustinDoan315/copyshape",
     "summary": "Link · github.com",
     "title": "Copied QR code"

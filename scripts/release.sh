@@ -57,6 +57,8 @@ else
 fi
 
 (cd "$OUT" && shasum -a 256 "${DMG:t}" | tee "${DMG:t}.sha256")
+# Same file under a fixed name, so releases/latest/download/Copyshape-Community.dmg always works.
+cp "$DMG" "$OUT/Copyshape-Community.dmg"
 echo "✔ $DMG (notarized: $NOTARIZED)"
 
 # Homebrew: point the cask in a local checkout of DustinDoan315/homebrew-tap at this build.

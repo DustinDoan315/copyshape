@@ -217,7 +217,7 @@ function render(t) {
   const keyC = span(t, 7.15, 7.35) * (1 - span(t, 8.1, 8.3));
   const keyOn = Math.max(keyA, keyB, keyC);
   $('shortcut').style.opacity = keyOn;
-  $('keys').textContent = keyB > 0 ? '⌘ V' : '⌥ ⇧ C';
+  $('keys').textContent = keyB > 0 ? '⌘ V' : '⌃ ⇧ C';
   $('keysLabel').textContent = keyB > 0 ? 'Paste' : 'Capture zone';
 
   // Overlay + drag.

@@ -13,7 +13,7 @@ make run     # build and launch Copyshape Community.app
 make test    # run every package's tests
 ```
 
-If captures stop working after a rebuild, see [Troubleshooting](README.md#troubleshooting).
+More detail, including build troubleshooting and releases, is in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
 ## Where things live
 

@@ -43,7 +43,7 @@ struct SettingsView: View {
                     Spacer()
                     Button("Reset") { state.resetShortcuts() }
                         .controlSize(.small)
-                        .disabled(state.captureShortcut == .captureZone && state.sameZoneShortcut == .captureSameZone)
+                        .disabled(state.captureShortcut == .communityCaptureZone && state.sameZoneShortcut == .communityCaptureSameZone)
                 }
             } header: {
                 Text("Shortcuts")

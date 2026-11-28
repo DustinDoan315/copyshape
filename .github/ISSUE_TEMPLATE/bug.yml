@@ -14,7 +14,7 @@ body:
     attributes:
       label: Steps to reproduce
       placeholder: |
-        1. Press ⌥⇧C
+        1. Press ⌃⇧C
         2. Draw a box over …
         3. Paste into …
     validations:

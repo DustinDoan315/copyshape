@@ -1,4 +1,5 @@
 import Capture
+import Carbon.HIToolbox
 import Foundation
 import Observation
 import OSLog
@@ -48,8 +49,8 @@ enum Preferences {
 final class AppState {
     static let shared = AppState()
 
-    private(set) var captureShortcut = Preferences.shortcut(forKey: PreferenceKey.captureShortcut, fallback: .captureZone)
-    private(set) var sameZoneShortcut = Preferences.shortcut(forKey: PreferenceKey.sameZoneShortcut, fallback: .captureSameZone)
+    private(set) var captureShortcut = Preferences.shortcut(forKey: PreferenceKey.captureShortcut, fallback: .communityCaptureZone)
+    private(set) var sameZoneShortcut = Preferences.shortcut(forKey: PreferenceKey.sameZoneShortcut, fallback: .communityCaptureSameZone)
     /// False when another app already owns the shortcut.
     private(set) var captureShortcutAvailable = true
     private(set) var sameZoneShortcutAvailable = true
@@ -85,8 +86,8 @@ final class AppState {
     }
 
     func resetShortcuts() {
-        setCaptureShortcut(.captureZone)
-        setSameZoneShortcut(.captureSameZone)
+        setCaptureShortcut(.communityCaptureZone)
+        setSameZoneShortcut(.communityCaptureSameZone)
     }
 
     func setLaunchAtLogin(_ enabled: Bool) {
@@ -105,4 +106,12 @@ final class AppState {
         let granted = await ScreenRecordingPermission.currentStatus(askedBefore: askedBefore)
         if granted != screenRecordingGranted { screenRecordingGranted = granted }
     }
+}
+
+extension KeyCombo {
+    /// ⌃⇧C: the Community edition's capture shortcut. It differs from the paid app's ⌥⇧C,
+    /// so both apps can be installed side by side.
+    static let communityCaptureZone = KeyCombo(keyCode: UInt32(kVK_ANSI_C), modifiers: UInt32(controlKey | shiftKey))
+    /// ⌃⇧R: capture the same zone again.
+    static let communityCaptureSameZone = KeyCombo(keyCode: UInt32(kVK_ANSI_R), modifiers: UInt32(controlKey | shiftKey))
 }
