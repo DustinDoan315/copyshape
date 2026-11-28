@@ -7,7 +7,7 @@ struct CopyshapeApp: App {
     @Bindable private var state = AppState.shared
 
     var body: some Scene {
-        MenuBarExtra("Copyshape", systemImage: "rectangle.dashed") {
+        MenuBarExtra("Copyshape Community", systemImage: "rectangle.dashed") {
             Button("Capture Zone") { appDelegate.controller.captureNewZone() }
                 .menuShortcut(state.captureShortcut)
             Button("Capture the Same Zone Again") { appDelegate.controller.captureSameZone() }
@@ -19,7 +19,7 @@ struct CopyshapeApp: App {
             Button("Welcome Guide") { WindowRouter.shared.showOnboarding(fromStart: true) }
             Button("Help & Support…") { NSWorkspace.shared.open(Brand.support) }
             Divider()
-            Button("Quit Copyshape") { NSApp.terminate(nil) }
+            Button("Quit Copyshape Community") { NSApp.terminate(nil) }
                 .keyboardShortcut("q")
         }
     }

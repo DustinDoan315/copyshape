@@ -12,7 +12,7 @@ final class WindowRouter {
     private init() {}
 
     func showSettings() {
-        show(id: "settings", title: "Copyshape Settings", view: SettingsView())
+        show(id: "settings", title: "Copyshape Community Settings", view: SettingsView())
     }
 
     /// The full Copyshape app adds table, list and code formatting.
@@ -22,7 +22,7 @@ final class WindowRouter {
 
     func showOnboarding(fromStart: Bool = false) {
         if fromStart { UserDefaults.standard.set(0, forKey: PreferenceKey.onboardingStep) }
-        show(id: "onboarding", title: "Welcome to Copyshape", view: OnboardingView { [weak self] in
+        show(id: "onboarding", title: "Welcome to Copyshape Community", view: OnboardingView { [weak self] in
             UserDefaults.standard.set(true, forKey: PreferenceKey.onboardingCompleted)
             UserDefaults.standard.set(0, forKey: PreferenceKey.onboardingStep)
             self?.close(id: "onboarding")

@@ -1,6 +1,6 @@
 PACKAGES := Capture Recognize FormatEngine Output
 DERIVED := build/DerivedData
-APP := $(DERIVED)/Build/Products/Debug/Copyshape.app
+APP := $(DERIVED)/Build/Products/Debug/Copyshape Community.app
 
 # Signs with the first "Apple Development" certificate in your keychain, if you have one.
 # A stable signature keeps the Screen Recording grant across rebuilds; without one the

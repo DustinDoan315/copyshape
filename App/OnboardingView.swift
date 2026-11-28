@@ -97,8 +97,8 @@ struct OnboardingView: View {
                 .controlSize(.large)
 
                 VStack(alignment: .leading, spacing: 6) {
-                    instruction(1, "Turn on Copyshape in Screen & System Audio Recording.")
-                    instruction(2, "If it isn't listed, click + and choose Copyshape.")
+                    instruction(1, "Turn on Copyshape Community in Screen & System Audio Recording.")
+                    instruction(2, "If it isn't listed, click + and choose Copyshape Community.")
                     instruction(3, "Come back here. If macOS offers Quit & Reopen, either choice works.")
                 }
                 .font(.callout)

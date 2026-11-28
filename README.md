@@ -1,5 +1,7 @@
 # Copyshape Community
 
+[![CI](https://github.com/DustinDoan315/copyshape/actions/workflows/ci.yml/badge.svg)](https://github.com/DustinDoan315/copyshape/actions/workflows/ci.yml)
+
 **Copy text you can't select, from anywhere on your Mac.**
 
 <p align="center">
@@ -35,11 +37,27 @@ cd copyshape
 make run
 ```
 
-`make run` generates the Xcode project, builds the app and launches it. Look for the dashed-square icon in the menu bar.
+`make run` generates the Xcode project, builds **Copyshape Community.app** and launches it. Look for the dashed-square icon in the menu bar.
 
-The first launch opens a short welcome guide. macOS then asks for **Screen Recording**: grant it in System Settings › Privacy & Security, and relaunch.
+The first launch opens a short welcome guide. macOS then asks for **Screen Recording**: turn on Copyshape Community in System Settings › Privacy & Security › Screen & System Audio Recording, then quit and reopen the app.
 
-`make build` signs with the first Apple Development certificate in your keychain, so the Screen Recording grant survives rebuilds. Without a certificate the build is signed ad hoc, and macOS forgets the grant after every rebuild.
+To keep it, drag `build/DerivedData/Build/Products/Debug/Copyshape Community.app` to your Applications folder.
+
+### Troubleshooting
+
+**Captures fail or ask for Screen Recording again after a rebuild.** `make build` signs with the first Apple Development certificate in your keychain, which keeps the grant across rebuilds. Without one, the app is signed ad hoc, and macOS treats every rebuild as a new app. Clear the old entry and grant it again:
+
+```bash
+tccutil reset ScreenCapture com.dustindoan.copyshape.community
+```
+
+Then reopen the app and turn it on when macOS asks. A free Apple Developer account in Xcode › Settings › Accounts gives you an Apple Development certificate.
+
+**Copyshape Community is on, but captures are still blocked.** macOS applies the permission only after the app restarts. Quit it from the menu bar icon and open it again.
+
+**`xcodebuild` says it requires Xcode.** You have only the Command Line Tools. Install Xcode, then run `sudo xcode-select -s /Applications/Xcode.app`.
+
+**`xcodegen: command not found`.** Run `brew install xcodegen`, or install it from [its releases](https://github.com/yonaskolb/XcodeGen/releases).
 
 ## Develop
 
@@ -71,9 +89,7 @@ Each package is a plain Swift package with its own tests. You can use `Capture`,
 
 ## Contributing
 
-Issues and pull requests are welcome. Run `make test` before you open a pull request. For a bigger change, open an issue first so we can agree on the approach.
-
-Report OCR misses with a screenshot of what you captured and what you expected. Don't include anything private.
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Issues labeled [good first issue](https://github.com/DustinDoan315/copyshape/labels/good%20first%20issue) are a good place to start.
 
 ## Privacy
 

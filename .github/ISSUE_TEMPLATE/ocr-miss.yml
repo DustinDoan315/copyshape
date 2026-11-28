@@ -1,0 +1,33 @@
+name: OCR miss
+description: Copyshape read the text wrong, missed some, or put it in the wrong order.
+labels: [ocr]
+body:
+  - type: markdown
+    attributes:
+      value: Crop out anything private before you attach an image.
+  - type: textarea
+    id: image
+    attributes:
+      label: What you captured
+      description: Drag in a screenshot of the area you drew the box over.
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: What Copyshape copied
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Where was the text?
+      placeholder: A YouTube video in Safari, a scanned PDF in Preview, a Keynote slide…
