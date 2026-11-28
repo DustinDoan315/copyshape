@@ -26,7 +26,15 @@ The full [Copyshape](https://dustindoan315.github.io/copyshape-support/) app add
 
 Both editions share the same capture, OCR, renderers and clipboard code, so contributions here reach both.
 
-## Install
+## Download
+
+**[Download Copyshape Community for Mac](https://github.com/DustinDoan315/copyshape/releases/latest)** (free, macOS 14 or later, Apple silicon and Intel).
+
+1. Open the DMG and drag **Copyshape Community** to **Applications**.
+2. Open it. The first time, macOS says it can't verify the app: click **Done**, then go to **System Settings › Privacy & Security** and click **Open Anyway**. You only do this once. The current build is signed but not yet notarized; a notarized build will remove this step.
+3. Turn on **Screen Recording** when the welcome guide asks, then press **⌥⇧C** and drag over any text.
+
+## Build from source
 
 Requirements: macOS 14 or later, Xcode 16 or later, and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
