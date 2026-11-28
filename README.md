@@ -2,6 +2,10 @@
 
 **Copy text you can't select, from anywhere on your Mac.**
 
+<p align="center">
+  <img src="docs/demo.gif" width="800" alt="Copyshape Community: a box is drawn over a paragraph in a paused video, the text is copied and pasted into Notes, then a QR code on the next slide is copied as its link">
+</p>
+
 Copyshape is a macOS menu-bar app. Press a shortcut, draw a box over a video, image, PDF, slide or app, and the text inside it lands on your clipboard. QR codes and barcodes are read too. Everything runs on your Mac with Apple's Vision framework: no account, no network, nothing uploaded.
 
 This repository is the open-source edition, under the MIT license.
@@ -46,6 +50,8 @@ make clean    # remove build output and the generated project
 ```
 
 You can also run `xcodegen generate` and open `Copyshape.xcodeproj` in Xcode.
+
+The demo GIF is drawn from [`docs/demo/demo.html`](docs/demo/demo.html). Its popups and pasted text are real output from `Recognize` and `FormatEngine` for those frames. Rebuild it with `docs/demo/render.sh` (needs Brave or Chrome, and ffmpeg).
 
 ### How it works
 

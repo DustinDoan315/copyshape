@@ -1,0 +1,269 @@
+<!doctype html>
+<!--
+  The README demo, drawn as one deterministic animation: demo.html?t=<seconds> shows that moment.
+  render.sh screenshots it frame by frame and encodes docs/demo.gif.
+  The text in the popups and in Notes is real Copyshape Community output for these frames
+  (Recognize + FormatEngine run on the rendered slide); see render.sh.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 960px; height: 600px; overflow: hidden; }
+  body {
+    font-family: -apple-system, "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: linear-gradient(160deg, #dfe7f5 0%, #eef1f7 55%, #e6e2f2 100%);
+    position: relative; -webkit-font-smoothing: antialiased;
+  }
+  .menubar { position: absolute; inset: 0 0 auto 0; height: 26px; background: rgba(255,255,255,.72);
+    backdrop-filter: blur(10px); display: flex; align-items: center; padding: 0 14px; gap: 18px;
+    font-size: 13px; color: #1d1d1f; box-shadow: 0 1px 0 rgba(0,0,0,.06); z-index: 1; }
+  .menubar b { font-weight: 700; }
+  .menubar .right { margin-left: auto; display: flex; gap: 14px; align-items: center; }
+  .zoneicon { width: 16px; height: 12px; border: 1.6px dashed #1d1d1f; border-radius: 2px; }
+
+  .window { position: absolute; border-radius: 12px; overflow: hidden;
+    box-shadow: 0 22px 60px rgba(20,30,60,.28), 0 0 0 .5px rgba(0,0,0,.18); }
+  .titlebar { height: 30px; display: flex; align-items: center; padding: 0 12px; gap: 7px; font-size: 12.5px; font-weight: 600; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; }
+  .titlebar .name { flex: 1; text-align: center; margin-right: 50px; }
+
+  /* Video player */
+  #player { left: 44px; top: 42px; width: 620px; height: 410px; background: #111; }
+  #player .titlebar { background: #232325; color: #d8d8dc; }
+  .screen { position: absolute; top: 30px; left: 0; right: 0; bottom: 44px; background: #0d1424; }
+  .slide { position: absolute; inset: 0; padding: 34px 40px; color: #f3f5fa; }
+  .slide .kicker { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #7fa6ff; font-weight: 700; }
+  .slide h1 { font-size: 30px; line-height: 1.15; margin: 10px 0 18px; font-weight: 750; }
+  .slide p { font-size: 17px; line-height: 1.5; color: #d6dcea; width: 520px; }
+  .slide .speaker { position: absolute; left: 40px; bottom: 22px; font-size: 12px; color: #8a93a8; }
+  .slide.qr { display: flex; gap: 34px; align-items: center; }
+  .slide.qr img { width: 172px; height: 172px; image-rendering: pixelated; border-radius: 6px; background: #fff; padding: 10px; }
+  .slide.qr h1 { margin-top: 8px; }
+  .slide.qr p { width: 300px; font-size: 16px; }
+  .controls { position: absolute; left: 0; right: 0; bottom: 0; height: 44px; background: #18181a; display: flex; align-items: center; gap: 12px; padding: 0 14px; }
+  .play { width: 0; height: 0; border-left: 11px solid #e8e8ea; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+  .track { flex: 1; height: 4px; border-radius: 2px; background: #3a3a3e; position: relative; }
+  .track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: #e8e8ea; }
+  .time { font: 11.5px "SF Mono", Menlo, monospace; color: #a0a0a6; }
+
+  /* Notes */
+  #notes { left: 520px; top: 118px; width: 400px; height: 330px; background: #fffdf6; }
+  #notes .titlebar { background: #f2efe6; color: #4a4a4a; border-bottom: 1px solid #e6e1d3; }
+  #notes .body { padding: 18px 20px; font-size: 15px; line-height: 1.5; color: #1d1d1f; white-space: pre-wrap; }
+  #notes .heading { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
+  .caret { display: inline-block; width: 1.5px; height: 18px; background: #e0a100; vertical-align: -3px; }
+
+  /* Zone overlay (matches Capture/ZoneOverlay.swift) */
+  #overlay { position: absolute; inset: 0; z-index: 5; }
+  #dim { position: absolute; inset: 0; }
+  #zone { position: absolute; outline: 2px solid #1F5FD1; }
+  .pill { position: absolute; transform: translateX(-50%); background: rgba(0,0,0,.7); color: #fff;
+    font-size: 12px; font-weight: 500; padding: 4px 8px; border-radius: 6px; white-space: nowrap; }
+  #cursor { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; z-index: 9; }
+
+  /* Result popup (matches App/ResultHUD.swift, dark appearance) */
+  .hud { position: absolute; z-index: 8; width: 430px; border-radius: 16px; padding: 8px 18px 16px;
+    background: rgba(38,38,42,.94); color: #f2f2f4; box-shadow: 0 24px 70px rgba(0,0,0,.42), inset 0 0 0 1px rgba(255,255,255,.08);
+    display: flex; flex-direction: column; gap: 14px; transform-origin: 50% 0; }
+  .grab { width: 36px; height: 4px; border-radius: 2px; background: rgba(235,235,245,.3); margin: 0 auto; }
+  .head { display: flex; align-items: center; gap: 12px; }
+  .badge { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(#2f6fe0, #1F5FD1);
+    display: grid; place-items: center; }
+  .head .t { font-size: 16px; font-weight: 600; }
+  .head .s { font-size: 12.5px; color: rgba(235,235,245,.6); margin-top: 3px; }
+  .x { margin-left: auto; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.1);
+    color: rgba(235,235,245,.6); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+  .preview { border-radius: 10px; padding: 12px; background: rgba(30,30,32,.55); border: 1px solid rgba(235,235,245,.12);
+    font: 13px/1.55 "SF Mono", Menlo, monospace; white-space: pre-wrap; color: #f2f2f4; }
+  .hr { height: 1px; background: rgba(235,235,245,.09); }
+  .row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; }
+  .row .label { color: rgba(235,235,245,.6); }
+  .chip { padding: 5px 11px; border-radius: 99px; background: rgba(235,235,245,.14); }
+  .chip.on { background: #1F5FD1; color: #fff; font-weight: 600; }
+  .foot { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; }
+  .ok { width: 15px; height: 15px; border-radius: 50%; background: #30d158; display: grid; place-items: center; }
+  .key { font: 600 11.5px -apple-system; padding: 2px 6px; border-radius: 5px; background: rgba(235,235,245,.16); }
+  .btn { padding: 6px 14px; border-radius: 8px; background: rgba(235,235,245,.16); font-size: 13px; font-weight: 500; }
+  .btn.primary { background: #1F5FD1; color: #fff; font-weight: 600; padding: 6px 18px; }
+  .spacer { flex: 1; }
+
+  #shortcut { position: absolute; z-index: 9; left: 50%; bottom: 26px; transform: translateX(-50%);
+    background: rgba(20,20,24,.86); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 15px; font-weight: 600;
+    display: flex; gap: 6px; align-items: center; }
+  #shortcut span { background: rgba(255,255,255,.16); border-radius: 6px; padding: 3px 9px; font-size: 16px; }
+</style>
+</head>
+<body>
+  <div class="menubar"><b></b><b>Player</b><span>File</span><span>View</span><span>Window</span>
+    <div class="right"><div class="zoneicon"></div><span>Fri 9:41</span></div></div>
+
+  <div class="window" id="player">
+    <div class="titlebar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="name">Release Day Talk.mp4</span></div>
+    <div class="screen">
+      <div class="slide" id="slideText">
+        <div class="kicker">Lesson 3</div>
+        <h1>Ship small, ship often</h1>
+        <p id="para">The best release is the one your users barely notice: a small change, tested on a real device, shipped on a quiet morning while the whole team is around to watch it land.</p>
+        <div class="speaker">Release Day · 12:48</div>
+      </div>
+      <div class="slide qr" id="slideQR">
+        <img id="qrimg" src="qr.png" alt="">
+        <div>
+          <div class="kicker">Thanks for watching</div>
+          <h1>Slides and source code</h1>
+          <p>Scan the code to grab everything from this talk.</p>
+        </div>
+      </div>
+    </div>
+    <div class="controls"><div class="play"></div><span class="time" id="time">12:48</span><div class="track"><i id="progress"></i></div><span class="time">31:20</span></div>
+  </div>
+
+  <div class="window" id="notes">
+    <div class="titlebar"><span class="dot" style="background:#ff5f57"></span><span class="dot" style="background:#febc2e"></span><span class="dot" style="background:#28c840"></span><span class="name">Notes</span></div>
+    <div class="body"><div class="heading">Talk notes</div><span id="pasted"></span><span class="caret" id="caret"></span></div>
+  </div>
+
+  <div id="overlay">
+    <div id="dim"></div>
+    <div id="zone"></div>
+    <div class="pill" id="size"></div>
+    <div class="pill" id="hint" style="left:480px; top:572px">Drag over the text you want · Release to capture · Space whole window · Esc cancel</div>
+  </div>
+
+  <div class="hud" id="hudText">
+    <div class="grab"></div>
+    <div class="head">
+      <div class="badge"><svg width="20" height="16" viewBox="0 0 20 16" fill="#fff"><rect y="0" width="20" height="2.4" rx="1.2"/><rect y="4.5" width="14" height="2.4" rx="1.2"/><rect y="9" width="20" height="2.4" rx="1.2"/><rect y="13.5" width="11" height="2.4" rx="1.2"/></svg></div>
+      <div><div class="t" id="textTitle"></div><div class="s" id="textSub"></div></div>
+      <div class="x">✕</div>
+    </div>
+    <div class="preview" id="textPreview"></div>
+    <div class="hr"></div>
+    <div class="row"><span class="label">Copy as</span><span class="chip on">Auto</span><span class="chip">Plain text</span></div>
+    <div class="row foot"><span class="ok"><svg width="9" height="9" viewBox="0 0 10 10"><path d="M1.5 5.2 4 7.6 8.6 2.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span>Ready to paste <span class="key">⌘V</span><span class="spacer"></span><span class="btn primary">Done</span></div>
+  </div>
+
+  <div class="hud" id="hudQR">
+    <div class="grab"></div>
+    <div class="head">
+      <div class="badge"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="2"><rect x="1.5" y="1.5" width="6.5" height="6.5" rx="1"/><rect x="12" y="1.5" width="6.5" height="6.5" rx="1"/><rect x="1.5" y="12" width="6.5" height="6.5" rx="1"/><path d="M12 12h3v3M18.5 12v6.5H15M12 18.5v-2" /></svg></div>
+      <div><div class="t" id="qrTitle"></div><div class="s" id="qrSub"></div></div>
+      <div class="x">✕</div>
+    </div>
+    <div class="preview" id="qrPreview"></div>
+    <div class="hr"></div>
+    <div class="row"><span class="label">Copy as</span><span class="chip on">Auto</span><span class="chip">Plain text</span></div>
+    <div class="row foot"><span class="ok"><svg width="9" height="9" viewBox="0 0 10 10"><path d="M1.5 5.2 4 7.6 8.6 2.6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span>Ready to paste <span class="key">⌘V</span><span class="spacer"></span><span class="btn">Open Link</span><span class="btn primary">Done</span></div>
+  </div>
+
+  <div id="shortcut"><span id="keys"></span><b id="keysLabel"></b></div>
+
+  <svg id="cursor" viewBox="0 0 22 22"><path d="M11 1v20M1 11h20" stroke="#fff" stroke-width="4"/><path d="M11 1v20M1 11h20" stroke="#111" stroke-width="1.6"/></svg>
+
+<script src="output.js"></script>
+<script>
+// ---- timeline -------------------------------------------------------------
+const Z = { x: 0, y: 0, w: 0, h: 0 }, R = { title: '', summary: '', ms: 0, plain: '' };
+const D = window.DEMO || { text: R, qr: R, zoneText: Z, zoneQR: Z }; // real output, written by render.sh
+const $ = id => document.getElementById(id);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const span = (t, a, b) => ease(clamp((t - a) / (b - a)));
+const LOOP = 13;
+
+// Zones in page px (the same rects render.sh crops for OCR).
+const ZONE_TEXT = D.zoneText, ZONE_QR = D.zoneQR;
+
+$('textTitle').textContent = D.text.title;
+$('textSub').textContent = `${D.text.summary} · on device · ${D.text.ms} ms`;
+$('textPreview').textContent = D.text.plain;
+$('qrTitle').textContent = D.qr.title;
+$('qrSub').textContent = `${D.qr.summary} · on device · ${D.qr.ms} ms`;
+$('qrPreview').textContent = D.qr.plain;
+
+function zoneAt(z, p) {
+  return { x: z.x, y: z.y, w: z.w * p, h: z.h * p };
+}
+
+function drawOverlay(show, z) {
+  $('overlay').style.opacity = show;
+  if (!z || z.w < 2) {
+    $('dim').style.background = 'rgba(0,0,0,.35)';
+    $('dim').style.clipPath = 'none';
+    $('zone').style.display = 'none'; $('size').style.display = 'none';
+    return;
+  }
+  const { x, y, w, h } = z;
+  $('dim').style.background = 'rgba(0,0,0,.35)';
+  $('dim').style.clipPath = `polygon(evenodd, 0 0, 960px 0, 960px 600px, 0 600px, 0 0, ${x}px ${y}px, ${x}px ${y + h}px, ${x + w}px ${y + h}px, ${x + w}px ${y}px, ${x}px ${y}px)`;
+  Object.assign($('zone').style, { display: 'block', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+  Object.assign($('size').style, { display: 'block', left: (x + w / 2) + 'px', top: (y - 26) + 'px' });
+  $('size').textContent = `${Math.round(w)} × ${Math.round(h)}`;
+}
+
+function render(t) {
+  t = t % LOOP;
+  const qrScene = t >= 6.6;
+  $('slideText').style.opacity = 1 - span(t, 6.4, 6.9);
+  $('slideQR').style.opacity = span(t, 6.4, 6.9);
+  $('progress').style.width = (qrScene ? 99 : 41) + '%';
+  $('time').textContent = qrScene ? '31:02' : '12:48';
+
+  // Shortcut keycaps.
+  const keyA = span(t, .35, .55) * (1 - span(t, 1.3, 1.5));
+  const keyB = span(t, 4.75, 4.9) * (1 - span(t, 5.6, 5.8));
+  const keyC = span(t, 7.15, 7.35) * (1 - span(t, 8.1, 8.3));
+  const keyOn = Math.max(keyA, keyB, keyC);
+  $('shortcut').style.opacity = keyOn;
+  $('keys').textContent = keyB > 0 ? '⌘ V' : '⌥ ⇧ C';
+  $('keysLabel').textContent = keyB > 0 ? 'Paste' : 'Capture zone';
+
+  // Overlay + drag.
+  let overlay = 0, zone = null, cursor = null;
+  if (t >= .6 && t < 2.35) {
+    overlay = span(t, .6, .75) * (1 - span(t, 2.2, 2.35));
+    const p = span(t, 1.0, 2.0);
+    zone = t >= 1.0 ? zoneAt(ZONE_TEXT, p) : null;
+    cursor = t >= 1.0 ? { x: ZONE_TEXT.x + ZONE_TEXT.w * p, y: ZONE_TEXT.y + ZONE_TEXT.h * p }
+                      : { x: ZONE_TEXT.x - 40 + 40 * span(t, .6, 1.0), y: ZONE_TEXT.y - 30 + 30 * span(t, .6, 1.0) };
+  } else if (t >= 7.4 && t < 9.15) {
+    overlay = span(t, 7.4, 7.55) * (1 - span(t, 9.0, 9.15));
+    const p = span(t, 7.8, 8.8);
+    zone = t >= 7.8 ? zoneAt(ZONE_QR, p) : null;
+    cursor = t >= 7.8 ? { x: ZONE_QR.x + ZONE_QR.w * p, y: ZONE_QR.y + ZONE_QR.h * p }
+                      : { x: ZONE_QR.x - 40 + 40 * span(t, 7.4, 7.8), y: ZONE_QR.y - 30 + 30 * span(t, 7.4, 7.8) };
+  }
+  drawOverlay(overlay, zone);
+  $('overlay').style.display = overlay > 0 ? 'block' : 'none';
+  $('cursor').style.display = cursor ? 'block' : 'none';
+  if (cursor) { $('cursor').style.left = cursor.x + 'px'; $('cursor').style.top = cursor.y + 'px'; }
+
+  // Popups, under their zones.
+  const hudA = span(t, 2.35, 2.6) * (1 - span(t, 4.3, 4.55));
+  Object.assign($('hudText').style, { opacity: hudA, transform: `scale(${.96 + .04 * hudA})`,
+    left: Math.max(24, Math.min(960 - 454, ZONE_TEXT.x + ZONE_TEXT.w / 2 - 215)) + 'px', top: (ZONE_TEXT.y + ZONE_TEXT.h + 14) + 'px' });
+  const hudB = span(t, 9.15, 9.4) * (1 - span(t, 12.2, 12.5));
+  Object.assign($('hudQR').style, { opacity: hudB, transform: `scale(${.96 + .04 * hudB})`,
+    left: Math.max(24, Math.min(960 - 454, ZONE_QR.x + ZONE_QR.w / 2 - 215)) + 'px', top: (ZONE_QR.y + ZONE_QR.h + 14) + 'px' });
+
+  // Notes slides in, then the paste.
+  const notes = span(t, 4.3, 4.75) * (1 - span(t, 6.3, 6.6));
+  Object.assign($('notes').style, { opacity: notes, transform: `translateX(${(1 - notes) * 40}px)` });
+  $('pasted').textContent = t >= 4.95 && t < 6.6 ? D.text.plain + '\n' : '';
+  $('caret').style.opacity = (Math.floor(t * 2) % 2 === 0 || t >= 4.95) ? 1 : 0;
+}
+
+const params = new URLSearchParams(location.search);
+if (params.has('measure')) {
+  // render.sh reads these rects (page px) to place the capture zones.
+  const r = el => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height }; };
+  const pre = document.createElement('pre'); pre.id = 'measure';
+  pre.textContent = JSON.stringify({ para: r($('para')), qr: r($('qrimg')) });
+  document.body.appendChild(pre);
+}
+render(parseFloat(params.get('t') ?? '0'));
+</script>
+</body>
+</html>
