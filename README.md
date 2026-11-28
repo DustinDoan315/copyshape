@@ -53,7 +53,7 @@ tccutil reset ScreenCapture com.dustindoan.copyshape.community
 
 Then reopen the app and turn it on when macOS asks. A free Apple Developer account in Xcode › Settings › Accounts gives you an Apple Development certificate.
 
-**Copyshape Community is on, but captures are still blocked.** macOS applies the permission only after the app restarts. Quit it from the menu bar icon and open it again.
+**Copyshape Community is on, but captures are still blocked.** Quit it from the menu bar icon and open it again. Some macOS versions apply the permission only after a restart.
 
 **`xcodebuild` says it requires Xcode.** You have only the Command Line Tools. Install Xcode, then run `sudo xcode-select -s /Applications/Xcode.app`.
 

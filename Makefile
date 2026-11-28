@@ -9,7 +9,7 @@ TEAM_ID ?= $(shell security find-certificate -c "Apple Development" -p 2>/dev/nu
 SIGN_ID ?= $(shell security find-identity -v -p codesigning 2>/dev/null | grep -m1 '"Apple Development' | awk '{print $$2}')
 SIGN_FLAGS := $(if $(SIGN_ID),CODE_SIGN_IDENTITY=$(SIGN_ID) DEVELOPMENT_TEAM=$(TEAM_ID),)
 
-.PHONY: project build run test clean version
+.PHONY: project build run test clean version release
 
 project:
 	xcodegen generate
@@ -24,6 +24,10 @@ run: build
 # --no-parallel: many Vision requests at once can stall the test run.
 test:
 	@for p in $(PACKAGES); do swift test --no-parallel --package-path Packages/$$p || exit 1; done
+
+# Signed, notarized DMG for GitHub Releases (maintainers; needs a Developer ID certificate).
+release: test
+	./scripts/release.sh
 
 version:
 	@grep -E 'MARKETING_VERSION|CURRENT_PROJECT_VERSION' project.yml | sed 's/^ *//'
